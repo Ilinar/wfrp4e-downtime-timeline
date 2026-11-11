@@ -78,6 +78,7 @@ function enrich(a, actor) {
     note: a.note ?? "",
     hasNote: a.type === "adventure" || a.type === "healing", // notatka edytowalna po rozwinięciu
     sl, // PS tego dnia (do sumy w połączonej komórce)
+    ps: psStr, // kompaktowe „+1 PS" (bez rzutu) — znacznik odpoczynku w zwiniętym wierszu
     lastLog,
   };
 
@@ -311,6 +312,12 @@ export class TimelineApp extends HandlebarsApplicationMixin(ApplicationV2) {
             costTitle = heal ? t("WDT.Cost.Healing", { n: Number(heal?.ailments) || 0 }) : t("WDT.Cost.Upkeep");
           }
         }
+        // Odpoczynek (nie zużywa dnia): szczegóły po rozwinięciu, w zwiniętym wierszu tylko znacznik „🛏 +1 PS".
+        const rest = dayActs.filter((a) => !ENDEAVOURS[a.type]?.realizes && a.status === "done");
+        const restMark = rest.length ? rest.map((r) => r.ps || t("WDT.Type.rest")).join(" · ") : null;
+        const restTitle = rest.length
+          ? `${t("WDT.Type.rest")}: ${rest.map((r) => r.resultExpanded || r.result || "—").join("; ")}`
+          : "";
         return {
           timestamp: day.timestamp,
           dayIndex: day.dayIndex,
@@ -320,7 +327,9 @@ export class TimelineApp extends HandlebarsApplicationMixin(ApplicationV2) {
           // Skróty „zrób teraz": gdy rozwinięty LUB brak czynności realizującej (odpoczynek się nie liczy).
           showQuick: actor.isOwner && !this.#planMode && !this.#modMode && (expanded || realizing.length === 0),
           activities: realizing,
-          rest: dayActs.filter((a) => !ENDEAVOURS[a.type]?.realizes && a.status === "done"),
+          rest,
+          restMark,
+          restTitle,
           cost,
           costBp,
           costTitle,
@@ -412,6 +421,17 @@ export class TimelineApp extends HandlebarsApplicationMixin(ApplicationV2) {
         cells[i].span = span;
         cells[i].mergeRange = t("WDT.Days", { n: span }); // liczba dni zamiast zakresu (daty są w nagłówkach)
         for (let x = i + 1; x <= j; x++) cells[x].hidden = true;
+        // Odpoczynek z ukrytych dni nie może zniknąć: 1 dzień → jego znacznik, więcej → „🛏 N dni".
+        const restCells = [];
+        for (let x = i; x <= j; x++) if (cells[x].rest.length) restCells.push(cells[x]);
+        if (restCells.length === 1) {
+          cells[i].restMark = restCells[0].restMark;
+          cells[i].restTitle = restCells[0].restTitle;
+        } else if (restCells.length > 1) {
+          const n = t("WDT.Days", { n: restCells.length });
+          cells[i].restMark = n;
+          cells[i].restTitle = `${t("WDT.Type.rest")}: ${n}`;
+        }
         // Agregat wyniku na karcie startowej (jak podsumowanie na czacie).
         const a0 = cells[i].activities[0];
         const group = [];

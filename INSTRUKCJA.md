@@ -44,6 +44,8 @@ Ikona **kalendarza** w lewym pasku narzędzi sceny. Albo makro:
 - **✎** (obok „X", przy przygodzie i leczeniu) = otwórz i edytuj notatkę (przygoda: opis; leczenie: „u kogo").
 
 Pokazywane są tylko **zrealizowane** dni; szczegóły (rzut, cel, koszt, odpoczynek) widać po rozwinięciu wiersza.
+W zwiniętym wierszu dzień z odpoczynkiem ma u dołu kafelka mały niebieski znacznik **🛏 +1 PS** (pełny wynik
+w dymku po najechaniu; przy połączonych dniach „🛏 N dni").
 
 ## Status (standard życia) pod postacią
 Pod nazwą postaci jest **„Status"** używany do **kosztu utrzymania** — jak na karcie postaci:

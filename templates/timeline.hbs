@@ -184,6 +184,11 @@
                 {{/each}}
             </div>
             {{/if}}
+            {{else}}
+            {{! --- zwinięty wiersz: tylko znacznik odpoczynku (szczegóły po rozwinięciu) --- }}
+            {{#if cell.restMark}}
+            <div class="wdt-rest-mark" title="{{cell.restTitle}}"><i class="fa-solid fa-bed"></i><span>{{cell.restMark}}</span></div>
+            {{/if}}
             {{/if}}
         </div>
         {{/unless}}

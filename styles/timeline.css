@@ -328,6 +328,20 @@
 }
 .wdt-rest-del:hover { color: #e07a6a; }
 
+/* Znacznik odpoczynku w ZWINIĘTYM wierszu — dociągnięty do dołu komórki (równa linia w wierszu) */
+.wdt-rest-mark {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 10px;
+  color: #cfe1ef;
+  white-space: nowrap;
+}
+.wdt-rest-mark > i { color: #8ab6d6; font-size: 10px; flex: 0 0 auto; }
+.wdt-rest-mark > span { overflow: hidden; text-overflow: ellipsis; }
+
 .wdt-empty-state {
   flex: 1 1 auto;
   display: flex; align-items: center; justify-content: center;
