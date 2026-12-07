@@ -716,8 +716,8 @@ async function batchExtended(actor, dayIdxs) {
   const cards = [];
   let totalGain = 0; // suma realnych PS dni (spójna z kartami, też przy reset/remove)
   // Ręczne bonusy talentów (np. +2 successBonus „na sukcesie") to dialog-scripty aktywowane PTASZKIEM w oknie.
-  // Dni 2..N idą z skipDialog (bypass) → te skrypty się NIE odpalają. Dlatego przenosimy successBonus/slBonus
-  // policzone w oknie DNIA 1 do `fields` cichych dni (ctx.fields → preData → computeResult).
+  // Dni 2..N idą z skipDialog (bypass) → ręczne skrypty się NIE odpalają, ale AUTO-aktywowane już TAK.
+  // Dlatego przenosimy do `fields` cichych dni tylko RÓŻNICĘ między oknem dnia 1 a cichym baseline.
   let carryBonus = null;
   const rollMod = statusRollModifier(actor); // modyfikator wg statusu z karty (stały na wszystkie dni)
   for (let k = 0; k < dayIdxs.length; k++) {
@@ -738,11 +738,17 @@ async function batchExtended(actor, dayIdxs) {
     };
     const test = charKey ? await actor.setupCharacteristic(charKey, ctx) : await actor.setupSkill(value, ctx);
     if (!test) return; // anulowano okno dnia 1 → przerwij cały batch
-    // Dzień 1 (okno): zapamiętaj ręcznie zaznaczone bonusy talentów (NIE modifier — Advantage doliczyłaby się 2×).
+    // Dzień 1 (okno): przenieś TYLKO różnicę „okno − to, co bypass policzy sam". Bypass (skipDialog) też
+    // odpala skrypty AUTO-aktywowane (np. talent z bonusem PS do Rzemiosła, Przewaga moo) — przeniesienie
+    // pełnej wartości z okna dublowało je na dniach 2..N. Baseline = cichy setup bez rzutu, przed rzutem dnia 1.
+    // NIE modifier — Advantage doliczyłaby się 2×.
     if (k === 0) {
+      const baseCtx = { ...ctx, skipDialog: true, fields: { ...ctx.fields } };
+      const base = charKey ? await actor.setupCharacteristic(charKey, baseCtx) : await actor.setupSkill(value, baseCtx);
+      const pick = (t, key) => Number(t?.data?.preData?.[key]) || 0;
       carryBonus = {
-        successBonus: Number(test.data?.preData?.successBonus) || 0,
-        slBonus: Number(test.data?.preData?.slBonus) || 0,
+        successBonus: pick(test, "successBonus") - pick(base, "successBonus"),
+        slBonus: pick(test, "slBonus") - pick(base, "slBonus"),
       };
     }
     await test.roll(); // natywnie aktualizuje SL itemu (handleExtendedTest)
