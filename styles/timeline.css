@@ -254,7 +254,7 @@
 .wdt-card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wdt-card.wdt-missing .wdt-card-name { color: #e07a6a; }
 .wdt-card-res { font-size: 11px; color: var(--wdt-dim); margin-top: 1px; }
-.wdt-type-income .wdt-card-res { color: var(--wdt-gold); font-weight: 600; }
+.wdt-card-pay { font-size: 11px; color: var(--wdt-gold); font-weight: 600; margin-top: 1px; }
 .wdt-card-detail { font-size: 10px; color: var(--wdt-dim); margin-top: 2px; }
 
 /* Kolory ikon typu */

@@ -116,8 +116,11 @@ function enrich(a, actor) {
     detail = underlying ? `${t("WDT.Type.extended")} · ${underlying}` : t("WDT.Type.extended");
   } else if (a.type === "income") {
     name = t("WDT.Type.income"); // „Dochód"
-    result = lastLog?.payout || "";
-    resultExpanded = result;
+    // Jak test wydłużony: rzut + PS (kompakt „20 +3 PS", szczegóły „20 na 50 +3 PS"),
+    // a kwota w osobnej linii pod spodem (stare wpisy bez rzutu → sama kwota).
+    result = roll != null ? rollPs : "";
+    resultExpanded = roll != null ? rollPsTarget : "";
+    e.payout = lastLog?.payout || "";
     detail = a.label || ""; // nazwa umiejętności zarobkowej (po rozliczeniu)
   } else if (a.type === "adventure") {
     name = t("WDT.Type.adventure"); // ZAWSZE „Przygoda"
@@ -438,7 +441,10 @@ export class TimelineApp extends HandlebarsApplicationMixin(ApplicationV2) {
         for (let x = i; x <= j; x++) group.push(cells[x].activities[0]);
         if (a0.type === "income") {
           const sum = group.reduce((s, a) => s + (Number(a.earnedBp) || 0), 0);
-          if (sum > 0) a0.result = moneyText(sum, actor);
+          // Kilka dni = kilka rzutów → zamiast rzutu suma PS, kwota = suma zarobku.
+          const slSum = group.reduce((s, a) => s + (Number.isFinite(a.sl) ? a.sl : 0), 0);
+          a0.result = `${slSum >= 0 ? "+" : ""}${slSum} ${t("WDT.SL")}`;
+          if (sum > 0) a0.payout = moneyText(sum, actor);
         } else if (a0.type === "extended") {
           const sum = group.reduce((s, a) => s + (Number.isFinite(a.sl) ? a.sl : 0), 0);
           a0.result = `${sum >= 0 ? "+" : ""}${sum} ${t("WDT.SL")}`;

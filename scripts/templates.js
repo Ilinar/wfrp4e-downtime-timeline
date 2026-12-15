@@ -220,7 +220,7 @@ async function execIncome(actor, activity) {
     status: "done",
     label: skill.name, // karta nazwana umiejętnością zarobkową
     earnedBp: bp, // zarobek dnia (do sumy w połączonej komórce)
-    log: [...activity.log, logEntry(payout, sl, payout, Number(test.result?.roll) || null)],
+    log: [...activity.log, logEntry(payout, sl, payout, Number(test.result?.roll) || null, Number(test.result?.target) || null)],
   });
   return true;
 }
@@ -633,7 +633,7 @@ async function batchIncome(actor, dayIdxs) {
       label: skill.name,
       costBp: dayCostBpOn(actor, dayIdxs[k], {}),
       earnedBp: bp, // zarobek dnia (do sumy w połączonej komórce)
-      log: [logEntry(dayStr, Math.trunc(Number(test.result?.SL) || 0), dayStr, Number(test.result?.roll) || null)],
+      log: [logEntry(dayStr, Math.trunc(Number(test.result?.SL) || 0), dayStr, Number(test.result?.roll) || null, Number(test.result?.target) || null)],
     });
   }
   // Najpierw zapis kart dni (realizacja widoczna na osi), potem kasa (odporne na błąd).

@@ -147,6 +147,7 @@
                 </div>
                 {{#if row.expanded}}
                 {{#if act.resultExpanded}}<div class="wdt-card-res">{{act.resultExpanded}}</div>{{/if}}
+                {{#if act.payout}}<div class="wdt-card-pay">{{act.payout}}</div>{{/if}}
                 {{#if act.detail}}<div class="wdt-card-detail">{{act.detail}}</div>{{/if}}
                 {{#if act.showSlBar}}
                 <div class="wdt-sl">
@@ -160,6 +161,7 @@
                 {{/if}}
                 {{else}}
                 {{#if act.result}}<div class="wdt-card-res">{{act.result}}</div>{{/if}}
+                {{#if act.payout}}<div class="wdt-card-pay">{{act.payout}}</div>{{/if}}
                 {{/if}}
             </div>
             {{/each}}

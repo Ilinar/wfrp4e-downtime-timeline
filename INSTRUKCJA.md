@@ -12,7 +12,7 @@ Ikona **kalendarza** w lewym pasku narzędzi sceny. Albo makro:
 - Wiersze = **postacie graczy** (GM widzi całą drużynę). Kolumny = dni bieżącego tygodnia, „dziś" podświetlone.
 - **‹ / ›** = poprzedni / następny tydzień, **Dziś** = bieżący tydzień.
 - **Kafelki są kompaktowe**: ikona typu + nazwa (umiejętność testu, nazwa testu wydłużonego,
-  „Dochód" + kwota, „Leczenie", „Przygoda"). Test pokazuje **rzut + PS** w jednej linii (np. „20 +3 PS").
+  „Dochód" + kwota, „Leczenie", „Przygoda"). Test, test wydłużony i dochód pokazują **rzut + PS** w jednej linii (np. „20 +3 PS"); dochód ma pod spodem kwotę.
 - **Klik na postać lub jej kafelek rozwija cały wiersz** i pokazuje szczegóły oraz **„X" do skasowania**.
   W szczegółach: cel rzutu (np. „20 **na 50** +3 PS"), typ („Test" / „Test wydłużony" + umiejętność),
   przy dochodzie umiejętność, przy leczeniu „u kogo" + liczba schorzeń, przy przygodzie notatka,
