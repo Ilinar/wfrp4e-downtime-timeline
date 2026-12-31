@@ -44,7 +44,7 @@ export const DEFAULT_HEAL_RULE = { b: "daily - 3", s: "standing * 5", g: "standi
 /**
  * Modyfikator do CELU testów robionych z osi (Test/Wydłużony/Dochód) wg statusu Z KARTY.
  * Stawka za 1 poziom danego tieru; sumowane KUMULATYWNIE po drabinie (Brąz→Srebro→Złoto), zaokrąglane w górę.
- * Tylko rzuty z modułu. 0/0/0 = wyłączone.
+ * Rzuty z osi, a przy włączonym `statusBonusOutOfCombat` także każdy rzut poza walką. 0/0/0 = wyłączone.
  */
 export const DEFAULT_ROLL_MOD_RATE = { b: 0.5, s: 1, g: 1.5 };
 

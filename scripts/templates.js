@@ -82,7 +82,11 @@ async function execTest(actor, activity) {
     ui.notifications.warn(t("WDT.NoSkill"));
     return false;
   }
-  const ctx = { appendTitle: ` – ${activity.label || t("WDT.Type.test")}`, fields: { modifier: statusRollModifier(actor) } };
+  const ctx = {
+    appendTitle: ` – ${activity.label || t("WDT.Type.test")}`,
+    fields: { modifier: statusRollModifier(actor) },
+    wdtStatusMod: true, // bonus ze statusu już w `fields` — status-bonus.js nie dolicza drugi raz
+  };
   const test = roll.kind === "char" ? await actor.setupCharacteristic(roll.value, ctx) : await actor.setupSkill(roll.value, ctx);
   if (!test) return false;
   await test.roll();
@@ -116,6 +120,7 @@ async function execExtended(actor, activity) {
     extended: item.uuid,
     hitLocation: false,
     fields: { difficulty: item.system.difficulty?.value || "challenging", rollMode: defaultRollMode, modifier: statusRollModifier(actor) },
+    wdtStatusMod: true,
     appendTitle: ` – ${item.name}`,
   };
   const test = charKey ? await actor.setupCharacteristic(charKey, ctx) : await actor.setupSkill(value, ctx);
@@ -189,6 +194,7 @@ async function execIncome(actor, activity) {
     income, // { standing, tier } -> system wypłaca natywnie (houserule: 2× standing w dzień pracy)
     career: career.toObject(),
     fields: { modifier: statusRollModifier(actor) },
+    wdtStatusMod: true,
   };
   const test = await actor.setupSkill(skill, options);
   if (!test) return false;
@@ -294,16 +300,17 @@ function evalHealRule(formula, daily, standing) {
   }
 }
 
+const TIER_NAMES = {
+  "0": "b", "1": "s", "2": "g",
+  brass: "b", silver: "s", gold: "g",
+  "brąz": "b", brass1: "b", "mosiądz": "b", srebro: "s", "złoto": "g",
+};
+
 /** Normalizuje tier WFRP4e do klucza tabeli: "b" | "s" | "g". */
 function tierKey(tier) {
   const s = String(tier ?? "").toLowerCase();
   if (s === "b" || s === "s" || s === "g") return s;
-  const map = {
-    "0": "b", "1": "s", "2": "g",
-    brass: "b", silver: "s", gold: "g",
-    "brąz": "b", brass1: "b", "mosiądz": "b", srebro: "s", "złoto": "g",
-  };
-  return map[s] ?? "b";
+  return TIER_NAMES[s] ?? "b";
 }
 
 /** Nick gracza-właściciela aktora (do whisperu karty zapłaty). */
@@ -318,6 +325,20 @@ function ownerPlayerName(actor) {
 function statusOf(actor) {
   const s = actor.system?.details?.status ?? {};
   return { tier: tierKey(s.tier), standing: Number(s.standing) || 0 };
+}
+
+/**
+ * Status do modyfikatora rzutu. BN trzyma status tylko jako tekst z karty („Srebro 3", „Silver 3");
+ * pusty lub nierozpoznany → null (bez bonusu). Postać: jak statusOf.
+ */
+function rollStatusOf(actor) {
+  if (actor.type !== "npc") return statusOf(actor);
+  const m = String(actor.system?.details?.status?.value ?? "").trim().match(/^(\p{L}+)\s*(\d+)$/u);
+  if (!m) return null;
+  const name = m[1].toLowerCase();
+  const tiers = Object.entries(game.wfrp4e?.config?.statusTiers ?? {});
+  const tier = tiers.find(([, label]) => game.i18n.localize(label).toLowerCase() === name)?.[0] ?? TIER_NAMES[name];
+  return tier ? { tier, standing: Number(m[2]) } : null;
 }
 
 /* Drabina statusów: Brąz1..Złoto5 (15 stopni); offset standardu życia ±1 może przekroczyć tier. */
@@ -352,7 +373,8 @@ export function dayCostBp(actor, { healing = false, ailments = 0 } = {}) {
 }
 
 /**
- * Modyfikator do CELU testów robionych z osi (Test/Wydłużony/Dochód) wg statusu Z KARTY (statusOf — bez offsetu
+ * Modyfikator do CELU testów z osi (Test/Wydłużony/Dochód), a opcjonalnie każdego rzutu poza walką
+ * (status-bonus.js), wg statusu Z KARTY (bez offsetu
  * kosztu). Kumulatywnie po drabinie: +stawka_Brąz/poziom Brązu, +stawka_Srebro/poziom Srebra, +stawka_Złoto/poziom
  * Złota; zaokrąglane w górę. 0/0/0 = brak modyfikatora.
  */
@@ -364,7 +386,9 @@ export function statusRollModifier(actor) {
   const rB = numSet("rollModBrass", DEFAULT_ROLL_MOD_RATE.b);
   const rS = numSet("rollModSilver", DEFAULT_ROLL_MOD_RATE.s);
   const rG = numSet("rollModGold", DEFAULT_ROLL_MOD_RATE.g);
-  const { tier, standing } = statusOf(actor); // STATUS Z KARTY (nie effectiveStatus)
+  const status = rollStatusOf(actor); // STATUS Z KARTY (nie effectiveStatus)
+  if (!status) return 0;
+  const { tier, standing } = status;
   const st = Math.max(0, Math.min(5, Number(standing) || 0));
   const bLv = tier === "b" ? st : 5;
   const sLv = tier === "b" ? 0 : tier === "s" ? st : 5;
@@ -614,7 +638,7 @@ async function batchIncome(actor, dayIdxs) {
     const ts = dayIndexToTimestamp(dayIdxs[k]);
     const { income, doubled } = incomeOptionFor(actor, ts); // houserule: 2× standing w dzień pracy
     // skipDialog: dzień 1 z oknem, reszta po cichu (bypass warhammer-lib), pełny pipeline.
-    const test = await actor.setupSkill(skill, { title, income, career: careerData, fields: { modifier: rollMod }, skipDialog: k > 0 });
+    const test = await actor.setupSkill(skill, { title, income, career: careerData, fields: { modifier: rollMod }, wdtStatusMod: true, skipDialog: k > 0 });
     if (!test) return; // anulowano okno dnia 1 → przerwij cały batch
     await test.roll();
     try {
@@ -733,6 +757,7 @@ async function batchExtended(actor, dayIdxs) {
         modifier: rollMod, // modyfikator wg statusu z karty
         ...(carryBonus ?? {}), // dni 2..N: bonusy talentów przeniesione z dnia 1
       },
+      wdtStatusMod: true,
       appendTitle: ` – ${fresh.name}`,
       skipDialog: k > 0,
     };

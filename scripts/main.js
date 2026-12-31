@@ -7,6 +7,7 @@ import { MODULE_ID, DEFAULT_DAYS_TO_SHOW, DEFAULT_COST_PER_LEVEL, DEFAULT_HEAL_R
 import { onTimeChange } from "./sc.js";
 import { openTimeline, refreshTimeline } from "./timeline-app.js";
 import { wireUpkeepCard } from "./pay-card.js";
+import "./status-bonus.js";
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "daysToShow", {
@@ -60,6 +61,16 @@ Hooks.once("init", () => {
       onChange: () => refreshTimeline(),
     });
   }
+
+  // Ten sam bonus przy każdym rzucie poza walką (status-bonus.js).
+  game.settings.register(MODULE_ID, "statusBonusOutOfCombat", {
+    name: "WDT.Settings.StatusBonusOutOfCombat.Name",
+    hint: "WDT.Settings.StatusBonusOutOfCombat.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false,
+  });
 
   // Globalny włącznik kart kosztu utrzymania.
   game.settings.register(MODULE_ID, "postCostOfLiving", {

@@ -91,7 +91,11 @@ Modyfikator widać na nagłówku dnia („×0,5"), a po najechaniu dymek z mnoż
 - **Modyfikator downtime: Brąz / Srebro / Złoto (na poziom)** — modyfikator do **celu** testów robionych z osi
   (Test / Test wydłużony / Dochód) wg statusu **z karty**. Kumulatywnie po drabinie: +stawka_Brąz za każdy
   poziom Brązu, dalej +stawka_Srebro za poziomy Srebra, +stawka_Złoto za poziomy Złota; zaokrąglane w górę.
-  Domyślnie 0,5 / 1 / 1,5 (np. Srebro 3 → +6). 0/0/0 = wyłączone. Dotyczy tylko rzutów z osi (nie zwykłych testów).
+  Domyślnie 0,5 / 1 / 1,5 (np. Srebro 3 → +6). 0/0/0 = wyłączone. Zwykłych testów dotyczy tylko po włączeniu
+  ustawienia poniżej.
+- **Bonus ze statusu przy każdym rzucie poza walką** (domyślnie wyłączone) — ten sam bonus dostają postacie i BN-i
+  (z wpisanym statusem, np. „Srebro 3") przy każdym rzucie, gdy nie trwa rozpoczęta walka. Widać go w oknie testu
+  w polu modyfikatora; wpisanie własnej wartości go zastępuje. Test, Test wydłużony i Dochód z osi mają bonus zawsze, także w walce.
 - **Karty kosztu utrzymania** — włącz/wyłącz automatyczne karty „Zapłać".
 - **Automatycznie pobieraj koszt utrzymania** — gdy włączone (i powyższe też), koszt schodzi od
   razu z karty + potwierdzenie zamiast klikalnej karty; tryb wielu dni = jedno zbiorcze pobranie.
